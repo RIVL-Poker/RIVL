@@ -6,8 +6,8 @@
    NAME is the token's ticker as it should read on the banner, for example '$RIVL'. */
 (()=>{
   const TOKEN={
-    URL:'',
-    NAME:'',
+    URL:'https://pump.fun/coin/BqG1RofTiQwkdCdk7YBwXauesE2AhaDHjTenEQiapump',
+    NAME:'$RIVL',
   };
 
   const ok=u=>{try{const x=new URL(u);return x.protocol==='https:'&&/(^|\.)pump\.fun$/.test(x.hostname)}catch{return false}};
