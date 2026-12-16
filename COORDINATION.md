@@ -42,6 +42,7 @@ Shared handoff file for everyone working on this repo, people and AI assistants 
 | Claude | Champion banners for the 4 Set Hands bots | `claude/project-thread-t0bii5` | scripted-hands.js, banners.js, banners.css, script.js, index.html | PR open |
 | Claude | Training: push-or-fold drill | `claude/project-thread-umuty5` | pushfold.js, pushfold-charts.js, scripts/pushfold/, training.js (2 small hooks), index.html, script.js, tests.js, scripts/build-site.mjs, README.md | PR open |
 | Claude | Training: Pot Odds & Draws drill | `claude/project-thread-v95j1a` | potodds.js, potodds.css, tests-potodds.js (new); training.js (2 lines), index.html (3 lines), scripts/build-site.mjs, tests.js (1 line), README.md | PR open |
+| Claude | Token promo: pump.fun link on Home and Support (promo only, hidden until the URL is set) | `claude/project-thread-9cwu32` | token-promo.js, token-promo.css (new); index.html (4 small additions), scripts/build-site.mjs | PR open |
 | ChatGPT | _(add your task)_ | | | |
 
 ## Log

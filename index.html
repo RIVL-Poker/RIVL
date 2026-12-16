@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="banners.css?v=banners-20261030">
     <link rel="stylesheet" href="river.css?v=river-20261111">
     <link rel="stylesheet" href="potodds.css?v=potodds-20261111">
+    <link rel="stylesheet" href="token-promo.css?v=token-promo-20261216">
     <link rel="stylesheet" href="phone-landscape.css?v=phone-landscape-20261029" media="(orientation:landscape) and (max-height:500px) and (hover:none) and (pointer:coarse)">
     <script src="screen-modes.js?v=sidebar-drawer-20261020"></script>
 </head>
@@ -91,6 +92,7 @@
                         <div id="recentList"></div>
                     </article>
                 </div>
+                <div id="tokenPromoHome" class="token-promo" hidden><div><strong></strong><span class="tp-note"></span></div></div>
             </section>
             <section id="rooms" class="view content-view">
               <div class="section-title"><h2>CASUAL ROOMS</h2><span>NO ELO</span></div>
@@ -513,6 +515,11 @@
                     <p>RIVL is free poker for fun and practice. There is no real-money gambling. Chips, ratings and leagues have no cash value and can't be bought, sold, won as prizes or exchanged for anything. You must be 18 or older to play.</p>
                     <p class="muted">If gambling is causing problems for you or someone you know, free confidential help is available: call or text 1-800-GAMBLER (US), call 0808 8020 133 (UK) or visit <a href="https://www.gamblingtherapy.org" target="_blank" rel="noopener">gamblingtherapy.org</a>.</p>
                 </div>
+                <div class="panel rivl-support-panel" id="tokenPromoSupport" hidden>
+                    <h3></h3>
+                    <p class="tp-note"></p>
+                    <div class="rivl-legal-links"></div>
+                </div>
                 <div class="panel rivl-support-panel rb-vault" id="rbVault" hidden>
                     <h3>THE VAULT</h3>
                     <p class="rb-note" id="rbVaultHint">Five dials, one answer: the best hand in poker. Tap a dial to turn it.</p>
@@ -669,6 +676,7 @@
     <script src="freeroll-popup.js"></script>
     <script src="install-app.js"></script>
     <script src="clip-mode.js"></script>
+    <script src="token-promo.js"></script>
 </body>
 
 </html>
