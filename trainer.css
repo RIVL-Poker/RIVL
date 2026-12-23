@@ -64,44 +64,9 @@
 .trn .hr-tabs[hidden]{display:none}
 .trn .hr-tabs button{min-width:0;padding:5px 10px;font-size:10px}
 
-/* ---------- the spot: felt, seats and cards ---------- */
+/* ---------- the spot ----------
+   The felt, seats and cards keep the original training table from style.css on purpose: no new table layout here. */
 .trn .hr-spot{padding:18px 22px 22px}
-.trn .hr-felt{margin:8px 10px 4px;border:0;
-  background:
-    radial-gradient(ellipse 60% 55% at 50% 42%,#2a8a5a 0%,#1a6a43 45%,#0f4a2e 78%,#0a3a23 100%);
-  box-shadow:
-    0 0 0 10px #2a1b10,
-    0 0 0 11px #c69a5740,
-    0 0 0 13px #120c07,
-    inset 0 0 0 1px #ffffff14,
-    inset 0 10px 40px #0007,
-    inset 0 -30px 60px #0005,
-    0 24px 50px -10px #000d}
-.trn .hr-felt::before{content:'';position:absolute;inset:7%;border-radius:50%;border:1px solid #ffffff10;pointer-events:none}
-.trn .hr-tag{padding:4px 9px;border-radius:999px;min-width:46px;background:#0a0a0bd9;border:1px solid #ffffff1c;
-  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 4px 12px -4px #000}
-.trn .hr-tag b{font-size:11px;letter-spacing:.08em}
-.trn .hr-tag em{font-size:8px;letter-spacing:.16em;color:var(--trn-faint);font-weight:800}
-.trn .hr-s-folded{opacity:.4}.trn .hr-s-folded .hr-tag{border-color:#ffffff10;box-shadow:none}
-.trn .hr-s-me .hr-tag{background:var(--trn-raise-fill);border-color:#ffe2ad;color:#1a1006;box-shadow:0 0 0 4px #efbd7026,0 6px 20px -4px #efbd7099}
-.trn .hr-s-me .hr-tag em{color:#4a2f10}
-.trn .hr-s-raise .hr-tag{border-color:#ff8f6b99;box-shadow:0 0 0 3px #ff8f6b1f,0 6px 18px -6px #ff8f6b88}
-.trn .hr-s-raise .hr-tag em{color:#ffb39e}
-.trn .hr-backs i{border-radius:3px;border:1px solid #f3ece0cc;background:linear-gradient(135deg,#8c1d2c,#4f0f19);box-shadow:0 2px 4px #0008}
-.trn .hr-backs i:last-child{transform:rotate(6deg) translateX(-2px)}
-.trn .hr-dealer{background:radial-gradient(circle at 35% 30%,#fff,#d9d2c5);box-shadow:0 2px 5px #000a}
-.trn .hr-blind{background:#000000a0;padding:2px 8px 2px 2px;font-variant-numeric:tabular-nums}
-.trn .pz-pot{background:#00000070;border:1px solid #ffffff12;padding:5px 14px;font-size:10px;letter-spacing:.18em;color:#cfe2d6}
-.trn .pz-pot b{font-variant-numeric:tabular-nums}
-.trn .pz-card:not(.back){border-radius:7px;background:linear-gradient(170deg,#ffffff 0%,#f3ede2 60%,#e6dccb 100%);
-  box-shadow:0 0 0 1px #0000001f,0 1px 0 #fff inset,0 8px 18px -6px #000c,0 2px 4px #0006}
-.trn .pz-card.back{border-radius:6px;box-shadow:0 6px 14px -6px #000c,0 2px 4px #0006}
-.trn .pz-card.red{color:#c8162b}
-.trn .hr-center .pz-hand{gap:6px}
-.trn .hr-center .pz-hand .pz-card{animation:trnDeal .5s var(--trn-ease) both}
-.trn .hr-center .pz-hand .pz-card:first-child{--r:-5deg}.trn .hr-center .pz-hand .pz-card:last-child{--r:5deg;animation-delay:90ms}
-.trn .hr-center .pz-hand .pz-card{transform:rotate(var(--r,0deg))}
-@keyframes trnDeal{from{opacity:0;transform:translateY(18px) rotate(0) scale(.92)}to{opacity:1;transform:translateY(0) rotate(var(--r,0deg)) scale(1)}}
 
 /* ---------- the question and the choices ---------- */
 .trn .pz-q{margin:22px 0 12px;font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--trn-text);line-height:1.45}
@@ -244,7 +209,6 @@
   .trn .hr-seats{padding:3px}
   .trn .hr-seats button{padding:6px 2px;border-radius:9px}
   .trn .hr-seg{display:flex}
-  .trn .hr-felt{margin:10px 6px 4px;box-shadow:0 0 0 7px #2a1b10,0 0 0 8px #c69a5740,0 0 0 10px #120c07,inset 0 0 0 1px #ffffff14,inset 0 10px 30px #0007,0 18px 40px -10px #000d}
   .trn .pz-q{margin:18px 2px 10px;font-size:12px}
   .trn .pz-choice{min-height:58px;padding:8px 4px;font-size:14px}
   .trn .pz-choice kbd{display:none}
