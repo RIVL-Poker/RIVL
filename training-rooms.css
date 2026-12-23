@@ -3,8 +3,8 @@
    the chart, the hatched "never opened" hands, and the push/fold stack-depth chart. Uses the shared trainer tokens
    (--trn-*) when trainer.css provides them, with RIVL's gold/green as the fallbacks. */
 :is(#vsRaise,#vs3Bet,#bbDefense,#pushFold){
-  --tr-raise:var(--trn-raise,#ffdda0);--tr-call:var(--trn-call,#3f9d6a);--tr-fold:var(--trn-fold,#1b1714);
-  --tr-line:#ffffff14;--tr-ink:#f3ece0;--tr-mute:#a99f91;--tr-villain:#ff8a6b;--tr-gold:var(--gold,#efbd70);
+  --tr-fold:var(--trn-fold,#1b1714);
+  --tr-line:var(--trn-hair,#ffffff14);--tr-ink:var(--trn-text,#f3ece0);--tr-mute:var(--trn-dim,#a99f91);--tr-villain:var(--trn-3bet,#ff8a6b);--tr-gold:var(--trn-gold,var(--gold,#efbd70));
 }
 
 /* ---------- facts strip: what decides the spot, read before the cards ---------- */
@@ -26,7 +26,7 @@
 .tr-mix{margin:0 0 14px}.tr-mix[hidden]{display:none}
 .tr-mix-bar{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden;background:#0e0c0a}
 .tr-mix-bar i{display:block;flex-basis:0;min-width:0;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1)}
-.tr-mix-bar i.hr-out{background:#2a241f}
+.tr-mix-bar i.hr-out{background:var(--trn-fold,#2a241f)}
 .tr-mix-keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12px;color:#d8cfc2}
 .tr-mix-keys span{display:inline-flex;align-items:center;gap:6px}
 .tr-mix-keys b{color:var(--tr-ink);font-variant-numeric:tabular-nums}
