@@ -194,6 +194,7 @@
       <div class="panel hr-chart">
         <div class="hr-chart-head"><h3 class="pz-sub" id="poChartTitle">YOUR OUTS</h3><span id="poChartPct" class="hr-pct"></span></div>
         <div class="hr-grid-wrap"><div class="po-deck" id="poDeck"></div><div class="hr-lock" id="poLock"><span>Make your call to see your outs</span></div></div>
+        <div class="po-count" id="poCount" hidden></div>
         <div class="hr-legend" id="poLegend"></div>
         <div class="po-math" id="poMath" hidden></div>
         <p class="hr-fine">Their cards are shown so every out is exact. On the turn, each of the 44 cards you can't see is equally likely; on the flop they are all-in, so you see both cards for one price. Equity counts a split as half a win. Only the money in the pot counts, not future bets.</p>
@@ -216,7 +217,7 @@
     const s=spot,allin=s.street==='flop',seen=s.answered;
     $('poFelt').innerHTML=`<div class="po-villain"><div class="po-cards">${s.villain.map(c=>cardHtml(c,' sm')).join('')}</div>
         <span class="hr-tag"><b>THEM</b><em>${allin?'ALL-IN':'BET'}</em></span><span class="hr-blind"><i class="pz-chip"></i>${bbs(s.bet)}</span></div>
-      <div class="hr-center po-center"><div class="pz-pot">${s.street.toUpperCase()} · POT <b>${bbs(s.pot)}</b></div><div class="po-board">${s.board.map(c=>cardHtml(c)).join('')}${s.board.length===3?'<span class="pz-card back po-next"></span>':''}<span class="pz-card back po-next"></span></div></div>
+      <div class="hr-center po-center"><div class="pz-pot">${s.street.toUpperCase()} · POT <b>${bbs(s.pot)}</b></div><div class="po-board">${s.board.map(c=>cardHtml(c)).join('')}${s.board.length===3?'<span class="pz-card back po-next" data-street="TURN"></span>':''}<span class="pz-card back po-next" data-street="RIVER"></span></div></div>
       <div class="po-hero"><div class="pz-hand">${s.hero.map(c=>cardHtml(c)).join('')}</div><span class="hr-tag po-you"><b>YOU</b></span></div>`;
     $('poFelt').setAttribute('aria-label',`${s.street==='flop'?'Flop':'Turn'}. Board ${s.board.map(cardName).join(' ')}. You hold ${s.hero.map(cardName).join(' ')}. They hold ${s.villain.map(cardName).join(' ')} and ${allin?'go all-in for':'bet'} ${bbs(s.bet)} into ${bbs(s.pot)}.`);
   }
@@ -239,13 +240,23 @@
     $('poChartTitle').textContent=locked?'YOUR OUTS':x.oneCard?'YOUR OUTS ON THE RIVER':'YOUR OUTS ON THE TURN';
     $('poChartPct').textContent=locked?'':`${plural(x.outs,'out')} · ${pct1(x.eq)} to win${x.oneCard?'':' by the river'}`;
     const has=k=>!locked&&x.cards.some(c=>c.res===k);// the locked chart doesn't hint at splits or dirty outs
+    // Under the deck: how the cards you can't see split up.
+    const tally=k=>x.cards.filter(c=>c.res===k).length,counts=[['OUTS',tally('out'),'var(--pv-win)'],tally('split')&&['SPLITS',tally('split'),'#f2c14e'],tally('dirty')&&['DIRTY',tally('dirty'),'#c0404c'],['NO HELP',tally('blank'),'#5d554c']].filter(Boolean);
+    $('poCount').hidden=locked;$('poCount').style.setProperty('--n',counts.length);
+    $('poCount').innerHTML=locked?'':counts.map(([l,n,c])=>`<span style="--c:${c}">${l}<b>${n}</b></span>`).join('');
     $('poLegend').innerHTML=[['po-out','Out: you '+(x.oneCard?'win':'go ahead')],has('split')&&['po-split','Split'],has('dirty')&&['po-dirty','Makes your draw, still loses'],['po-blank','No help'],['po-seen','Already dealt']]
       .filter(Boolean).map(([k,l])=>`<span><i class="hr-key ${k}"></i>${esc(l)}</span>`).join('');
   }
   function paintMath(){
     const s=spot,{need}=priceOf(s.pot,s.bet),eq=s.solved.eq,ev=evOf(eq,s.pot,s.bet),w=v=>Math.min(100,100*v).toFixed(1)+'%';
     $('poMath').hidden=!s.answered;if(!s.answered)return;
-    $('poMath').innerHTML=`<div class="po-bar" role="img" aria-label="Equity ${pct1(eq)}, needed ${pct1(need)}"><i class="${eq>=need?'po-good':'po-bad'}" style="width:${w(eq)}"></i><b style="left:${w(need)}"></b></div>
+    const Viz=root.RivlViz,L=labels(s),G=R.GLYPH||{};
+    // The dial (equity against the price), the three numbers, and what calling and folding are each worth.
+    const evRow=(a,label,v)=>({label,ev:v,grade:'g-'+L[a].toLowerCase(),word:L[a],glyph:G[L[a]]||'',best:a===bestOf(s),mine:a===s.picked});
+    $('poMath').innerHTML=Viz?`<div class="pv-card">${Viz.gauge(eq,need,{digits:1})}
+        <div class="pv-figs"><div><small>POT ODDS</small><b>${((s.pot+s.bet)/s.bet).toFixed(1)} : 1</b></div><div><small>PRICE NEEDS</small><b>${pct1(need)}</b></div><div><small>CALL EV</small><b class="${ev>=0?'pv-pos':'pv-neg'}">${ev>=0?'+':'−'}${bbs(Math.abs(ev))}</b></div></div></div>
+      <div class="pv-card">${Viz.evBars([evRow('call',`Call ${bbs(s.bet)}`,ev),evRow('fold','Fold',0)])}</div>`
+      :`<div class="po-bar" role="img" aria-label="Equity ${pct1(eq)}, needed ${pct1(need)}"><i class="${eq>=need?'po-good':'po-bad'}" style="width:${w(eq)}"></i><b style="left:${w(need)}"></b></div>
       <div class="po-nums"><span>YOUR EQUITY<b>${pct1(eq)}</b></span><span>PRICE NEEDS<b>${pct1(need)}</b></span><span>CALL EV<b class="${ev>=0?'po-pos':'po-neg'}">${ev>=0?'+':'−'}${bbs(Math.abs(ev))}</b></span></div>`;
   }
   function paintStats(){
@@ -262,7 +273,7 @@
     $('poAnswer').hidden=$('poNext2').hidden=true;
   }
   function answer(act){
-    if(!spot||spot.answered)return;spot.answered=true;
+    if(!spot||spot.answered)return;spot.answered=true;spot.picked=act;
     const j=judge(spot,act),v=j.v,t=spot.draw.type;
     st.n++;if(v==='right'){st.c++;st.streak++;st.best=Math.max(st.best,st.streak)}else if(v==='wrong')st.streak=0;
     const k=st.types[t]||(st.types[t]=[0,0]);k[0]++;if(v==='right')k[1]++;

@@ -288,7 +288,7 @@
       s=s&&typeof s==='object'?s:{};return Object.assign({size:'ALL',n:0,c:0,streak:0,best:0,sizes:{},recent:[]},s)};
     const st=load(),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
     if(!['ALL',...SIZES.map(z=>z[0])].includes(st.size))st.size='ALL';
-    let spot=null,answered=false,bag=[];
+    let spot=null,answered=false,picked=null,bag=[];
     const pool=()=>BUILT.filter(s=>st.size==='ALL'||sizeOf(s)===st.size);
     // Every spot in the filter comes up once before any repeats, never the same one twice in a row.
     function pick(){
@@ -310,11 +310,29 @@
       $('Lock').hidden=!locked;$('Math').classList.toggle('hr-locked',locked);
       const s=spot;
       $('Size').textContent=`${Math.round(s.share*100)}% of the pot`;
+      const Viz=root.RivlViz;
+      if(locked&&Viz){$('Math').innerHTML=`<div class="rc-locked-bars"><span></span>${s.groups.map(()=>'<span></span>').join('')}</div>`;return}
       if(locked){$('Math').innerHTML=`<div class="br-math rc-numbers"><div class="br-math-row"><div><small>YOUR EQUITY</small><b>??</b></div><div><small>NEEDED</small><b>??</b></div><div><small>POT ODDS</small><b>??</b></div></div><div class="br-eqbar"></div></div><div class="rc-range">${s.groups.map(()=>'<div class="rc-row"><span>&nbsp;</span></div>').join('')}</div>`;return}
       const rows=s.groups.map(g=>{
         const kind=g.lose?'lose':g.win?'win':'tie',tag={lose:'BEATS YOU',win:'YOU WIN',tie:'SPLIT'}[kind];
         return `<details class="rc-row rc-${kind}"><summary><span class="rc-name">${esc(g.name)}</span><b>${g.n}</b><em>${tag}</em></summary><p>${g.combos.map(c=>`<span class="rc-combo">${c.map(mini).join('')}</span>`).join('')}</p></details>`}).join('');
       const g=s.grades,sign=x=>x>0?'+'+x.toFixed(1):x<0?'−'+(-x).toFixed(1):'0';
+      if(Viz){
+        // The dial, then what their range is made of (one bar, every group a segment), the groups, and what each play is worth.
+        const big=Math.max(...s.groups.map(x=>x.n),1),shade={lose:['pv-c-lose','pv-c-lose2','pv-c-lose3'],win:['pv-c-win','pv-c-win2','pv-c-win3']},seen={lose:0,win:0};
+        const kindOf=x=>x.lose?'lose':x.win?'win':'tie',clsOf=x=>{const k=kindOf(x);return k==='tie'?'pv-c-tie':shade[k][seen[k]++%3]};
+        const segs=s.groups.map(x=>({label:x.name,n:x.n,count:x.n,cls:clsOf(x)}));
+        const list=s.groups.map((x,i)=>{const kind=kindOf(x),tag={lose:'BEATS YOU',win:'YOU WIN',tie:'SPLIT'}[kind];
+          return `<details class="rc-row rc-${kind}"><summary><span class="rc-name">${esc(x.name)}</span><span class="rc-share"><i class="${segs[i].cls}" style="width:${(100*x.n/big).toFixed(1)}%"></i></span><b>${x.n}</b><em>${tag}</em></summary><p>${x.combos.map(c=>`<span class="rc-combo">${c.map(mini).join('')}</span>`).join('')}</p></details>`}).join('');
+        const row=(a,label,ev)=>({label,ev,grade:'g-'+g[a].label.toLowerCase(),word:g[a].label,glyph:g[a].glyph,best:a===s.best,mine:a===picked});
+        $('Math').innerHTML=`<div class="pv-card">${Viz.gauge(s.eq,s.need)}
+            <div class="pv-figs"><div><small>POT ODDS</small><b>${((s.pot+s.bet)/s.bet).toFixed(1)} : 1</b></div><div><small>YOU BEAT</small><b>${s.win}${s.tie?`<small> +${s.tie}</small>`:''} / ${s.total}</b></div><div><small>CALL EV</small><b class="${s.evCall>=0?'pv-pos':'pv-neg'}">${sign(s.evCall)} BB</b></div></div>
+            <p class="pv-note">You call ${bb(s.bet)} to win ${bb(s.pot+s.bet)}: ${bb(s.bet)} ÷ ${bb(s.pot+2*s.bet)} = ${pct(s.need)}. You beat ${s.win}${s.tie?` and split ${s.tie}`:''} of the ${s.total} hands they bet: ${pct(s.eq)}.</p></div>
+          <div class="pv-card">${Viz.stack(segs,{title:'THEIR RIVER BETS',unit:`${s.total} HANDS`})}
+            <div class="rc-range">${list}<div class="rc-total"><span>${s.lose} beat you · ${s.win} you beat${s.tie?` · ${s.tie} split`:''}. Tap a group to see its hands.</span></div></div></div>
+          <div class="pv-card">${Viz.evBars([row('call',`Call ${bb(s.bet)}`,s.evCall),row('fold','Fold',0)])}</div>`;
+        return;
+      }
       $('Math').innerHTML=`<div class="br-math rc-numbers"><div class="br-math-row"><div><small>YOUR EQUITY</small><b>${pct(s.eq)}</b></div><div><small>NEEDED</small><b>${pct(s.need)}</b></div><div><small>POT ODDS</small><b>${((s.pot+s.bet)/s.bet).toFixed(1)} : 1</b></div></div>
         <div class="br-eqbar ${s.eq>=s.need?'over':'under'}" role="img" aria-label="Equity ${pct(s.eq)}; a call needs ${pct(s.need)}"><span style="--w:${(s.eq*100).toFixed(1)}%"></span><i style="left:${(s.need*100).toFixed(1)}%"></i></div>
         <p>You call ${bb(s.bet)} to win ${bb(s.pot+s.bet)}: ${bb(s.bet)} ÷ ${bb(s.pot+2*s.bet)} = ${pct(s.need)}. You beat ${s.win}${s.tie?` and split ${s.tie}`:''} of the ${s.total} hands they bet: ${pct(s.eq)}.</p></div>
@@ -335,7 +353,7 @@
       paintMath(true);paintStats();
     }
     function answer(act){
-      if(!spot||answered)return;answered=true;
+      if(!spot||answered)return;answered=true;picked=act;
       const s=spot,j=judge(s,act),v=j.v,size=sizeOf(s);
       st.n++;if(v==='right'){st.c++;st.streak++;st.best=Math.max(st.best,st.streak)}else if(v==='wrong')st.streak=0;
       const k=st.sizes[size]||(st.sizes[size]=[0,0]);k[0]++;if(v==='right')k[1]++;

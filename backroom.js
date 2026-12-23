@@ -142,7 +142,17 @@
     }
     V.paintResult('br',{...p,choices},{choice:mineT?'raise':a,best,grades,why:p.why,eq:p.eq,need:p.need});
     $('brTag').textContent=p.tag;
-    const toCall=p.bet-p.heroBet;
+    const toCall=p.bet-p.heroBet,Viz=window.RivlViz;
+    const note=`Equity is how often you win against the hands they play this way. You call ${bb(toCall)} to win a pot of ${bb(p.pot)}.${r&&p.best==='raise'?` The best raise is ${bestT>=r.max?`all-in for ${bb(bestT)}`:`to ${bb(bestT)}, ${pct(potShare(p,bestT))} of the pot`}.`:''}`;
+    // The dial, the numbers, and every option's EV as a bar from zero (the same options as the list below it).
+    if(Viz){
+      const rows=choices.map(c=>{const g=grades[c.key];return{label:c.key==='call'?`Call ${bb(toCall)}`:c.key==='fold'?'Fold':c.label.replace(/ \(.*\)$/,''),ev:g.ev||0,grade:V.gclass(g.label),word:g.label,glyph:g.glyph,best:c.key===best,mine:c.key===(mineT?'raise':a)}});
+      $('brMath').innerHTML=`${Viz.gauge(p.eq,p.need)}
+        <div class="pv-figs"><div><small>POT ODDS</small><b>${(p.pot/toCall).toFixed(1)} : 1</b></div><div><small>NEEDED</small><b>${pct(p.need)}</b></div><div><small>TO CALL</small><b>${bb(toCall)}</b></div></div>
+        <div class="br-evchart-in">${Viz.evBars(rows)}</div><p>${esc(note)}</p>`;
+      $('brNextHand').textContent=at===S.length-1?'SEE YOUR SCORE →':'NEXT HAND →';
+      return;
+    }
     $('brMath').innerHTML=`<div class="br-math-row"><div><small>EQUITY</small><b>${pct(p.eq)}</b></div><div><small>NEEDED</small><b>${pct(p.need)}</b></div><div><small>POT ODDS</small><b>${(p.pot/toCall).toFixed(1)} : 1</b></div></div>
       <div class="br-eqbar ${p.eq>=p.need?'over':'under'}" role="img" aria-label="Equity ${pct(p.eq)}; a call needs ${pct(p.need)}"><span style="--w:${(p.eq*100).toFixed(1)}%"></span><i style="left:${(p.need*100).toFixed(1)}%"></i></div>
       <p>Equity is how often you win against the hands they play this way. You call ${bb(toCall)} to win a pot of ${bb(p.pot)}.${r&&p.best==='raise'?` The best raise is ${bestT>=r.max?`all-in for ${bb(bestT)}`:`to ${bb(bestT)}, ${pct(potShare(p,bestT))} of the pot`}.`:''}</p>`;
@@ -183,7 +193,12 @@
     $('brFinalRank').textContent=left?`${left} ${left===1?'hand':'hands'} still to play`:rank;
     $('brFinalText').textContent=left?`You found the best play in ${k} of the ${n} hands you've played. Finish the rest to get your rank.`:`You found the best play in ${k} of ${S.length} hands. ${line}`;
     const tally={};for(const p of S){const a=answers[p.id];if(a){const l=gradeOf(p,a).label;tally[l]=(tally[l]||0)+1}}
-    $('brFinalGrades').innerHTML=LABELS.filter(l=>tally[l]).map(l=>`<span class="pz-grade ${V.gclass(l)}"><b>${esc(GLYPH[l])}</b>${tally[l]} ${l}</span>`).join('');
+    const Viz=window.RivlViz;
+    // How your plays graded, as one bar, then one tile per hand (tap to open it).
+    $('brFinalGrades').innerHTML=Viz&&n?`<div class="br-final-chart">${Viz.stack(LABELS.map(l=>({label:l,n:tally[l]||0,count:tally[l]||0,cls:'pv-g '+V.gclass(l)})).filter(x=>x.n),{title:'HOW YOUR PLAYS GRADED',unit:`${n} HANDS`})}
+        <div class="br-final-strip">${S.map((p,i)=>{const a=answers[p.id],g=a&&gradeOf(p,a);return `<button type="button" class="${g?'done '+V.gclass(g.label):''}" data-i="${i}" title="Hand ${i+1}${g?': '+g.label:''}">${g?esc(g.glyph):i+1}</button>`}).join('')}</div></div>`
+      :LABELS.filter(l=>tally[l]).map(l=>`<span class="pz-grade ${V.gclass(l)}"><b>${esc(GLYPH[l])}</b>${tally[l]} ${l}</span>`).join('');
+    $('brFinalGrades').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>go(+b.dataset.i));
     $('brReview').textContent=left?'PLAY THE REST':'REVIEW HANDS';
     $('brShare').hidden=!!left;$('brShareStatus').textContent='';
     paintProgress();window.scrollTo({top:0,behavior:'smooth'});
