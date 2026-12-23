@@ -255,6 +255,7 @@
   function makeDrill(cfg){
     const p=id=>$(cfg.pre+id);
     $(cfg.view).innerHTML=page(cfg.pre,cfg.title);
+    $(cfg.view).classList.add('trn');// trainer.css: the shared trainer look
     const load=()=>{let s=null;try{s=JSON.parse(localStorage.getItem(cfg.key))}catch{}
       s=s&&typeof s==='object'?s:{};return Object.assign({size:6,seat:'ALL',n:0,c:0,streak:0,best:0,seats:{},recent:[]},s)};
     const st=load(),save=()=>{try{localStorage.setItem(cfg.key,JSON.stringify(st))}catch{}};
@@ -445,7 +446,7 @@
   // A drill in its own file (loaded after this one) joins the hub with RivlTraining.add(config).
   root.RivlTraining.miniChart=miniChart;
   // A drill with its own page passes make(), which builds it and returns the same {open,key,stat,started} as makeDrill.
-  root.RivlTraining.add=cfg=>{DRILLS.push(cfg);drills[cfg.view]=cfg.make?cfg.make():makeDrill(cfg);paintHub()};
+  root.RivlTraining.add=cfg=>{DRILLS.push(cfg);drills[cfg.view]=cfg.make?cfg.make():makeDrill(cfg);$(cfg.view)?.classList.add('trn');paintHub()};
   function paintHub(){
     $('trHub').innerHTML=DRILLS.map((d,i)=>{const m=drills[d.view];
       return `<article class="panel tr-card"><div class="tr-art" aria-hidden="true">${d.art()}</div><div class="tr-body"><div class="tr-eyebrow">${d.eyebrow}</div><h3>${esc(d.name)}</h3><p>${esc(d.text)}</p><small class="tr-stat">${esc(m.stat())}</small><button type="button" class="gold" data-drill="${i}">${m.started()?'CONTINUE':'START TRAINING'}</button></div></article>`}).join('')
@@ -459,5 +460,6 @@
     if(d&&drills[d.view].key(e))e.preventDefault();
   });
   doc.addEventListener('rivl:view',e=>{if(e.detail==='training')paintHub();if(drills[e.detail])drills[e.detail].open()});
+  $('training').classList.add('trn','trn-hub-view');
   paintHub();
 })(typeof window!=='undefined'?window:globalThis);
