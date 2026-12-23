@@ -179,6 +179,38 @@
   T.cbet={POT,SMALL,BIG,BOOK,texture,handClass,judge,rangePlan,comboCards,flopText,handText,dealSpot,inRange};
   if(!T.add)return;
 
+  /* ---------- the board read: shown under the chart once you answer ----------
+     The flop's texture, your range's mix of plays, and the book for every kind of hand on this kind of flop, drawn with
+     postflop-viz.js. training.js paints the chart right after why() runs, so the panel is added on the next microtask. */
+  const CLASS_NAME={nutted:'Two pair or better',value:'Overpair, top pair good kicker',draw:'Flush or open-ended draw',thin:'Top pair, weak kicker',
+    showdown:'Weaker pair',gutshot:'Gutshot',equity:'Overcards or backdoor draw',air:'Nothing'};
+  const KIND_NAME={dry:'DRY',wet:'WET',veryWet:'VERY WET'};
+  const ACT_COLOR={check:'var(--pv-check)',small:'var(--pv-small)',big:'var(--pv-big)'};
+  function boardRead(s){
+    const Viz=root.RivlViz;if(!Viz)return '';
+    const j=judge(s.cards,s.board,'check'),t=j.t,plan=rangePlan(s.size,s.pos,s.board),RN='23456789TJQKA';
+    const tags=[`<span class="cb-kind cb-${t.kind}">${KIND_NAME[t.kind]} FLOP</span>`,
+      `<span>${RN[t.high-2]==='T'?'10':RN[t.high-2]}-HIGH</span>`,
+      `<span>${t.mono?'MONOTONE':t.twoTone?'TWO-TONE':'RAINBOW'}</span>`,
+      t.paired&&'<span>PAIRED</span>',t.straight?'<span>STRAIGHT POSSIBLE</span>':t.oesd?'<span>STRAIGHT DRAWS</span>':!t.paired&&'<span>DISCONNECTED</span>'].filter(Boolean).join('');
+    const wet=t.kind==='dry'?(t.paired?.06:t.twoTone?.26:.16):t.kind==='wet'?(t.twoTone?.6:.5):t.mono&&t.straight?.97:.86;
+    const mix=Viz.stack([{label:'Bet ⅓',n:plan.share.small,cls:'pv-c-small',on:j.best==='small'},{label:'Bet ⅔',n:plan.share.big,cls:'pv-c-big',on:j.best==='big'},{label:'Check',n:plan.share.check,cls:'pv-c-check',on:j.best==='check'}],
+      {title:`${s.pos} RANGE ON THIS FLOP`,unit:'SHARE OF HANDS'});
+    const rowOf=cls=>cls===j.h.cls?(aceHighChecker(t,j.h,s.cards)?ACE_HIGH_CHECK:BOOK[t.kind][cls]):t.kind==='dry'&&!t.paired&&t.high===14&&cls==='thin'?ACE_HIGH_CHECK:BOOK[t.kind][cls];
+    const book=`<div class="cb-book" role="table" aria-label="The book's play for each kind of hand on this flop">
+      <div class="cb-book-row cb-head" role="row"><span>THE BOOK ON THIS FLOP</span><span>CHECK</span><span>BET ⅓</span><span>BET ⅔</span></div>
+      ${Object.keys(CLASS_NAME).map(cls=>{const row=rowOf(cls);
+        return `<div class="cb-book-row${cls===j.h.cls?' cb-you':''}" role="row"><span>${CLASS_NAME[cls]}</span>${ACTS.map(a=>`<i style="--c:${ACT_COLOR[a]}" class="${row[0]===a?'cb-best':row.includes(a)?'cb-close':''}" title="${row[0]===a?'Best':row.includes(a)?'Close':'Miss'}"></i>`).join('')}</div>`}).join('')}
+      <p class="cb-book-note"><i></i>the book's play &nbsp; <i class="cb-close"></i>close: solvers mix it in</p></div>`;
+    return `<div class="cb-tags">${tags}</div>${Viz.meter(wet,[['DRY',t.kind==='dry'],['WET',t.kind==='wet'],['VERY WET',t.kind==='veryWet']],{title:'HOW WET IS IT'})}${mix}${book}`;
+  }
+  function showRead(s){
+    const doc=root.document,legend=doc&&doc.getElementById('cbLegend');if(!legend)return;
+    let el=doc.getElementById('cbRead');
+    if(!el){el=doc.createElement('div');el.id='cbRead';el.className='cb-board-read';legend.after(el)}
+    el.hidden=!s;if(s)el.innerHTML=boardRead(s);
+  }
+
   /* ---------- the drill ---------- */
   const CELL={check:'hr-in-old',small:'hr-call',big:'hr-3bet'};
   const boardStr=b=>b.join(' ');
@@ -189,7 +221,7 @@
     fine:`The big blind calls your ${OPEN_TO} BB open, 100 BB deep, and checks. A simplified c-bet book from published solver studies of the button against the big blind (GTO Wizard: "Flop Heuristics: IP C-Betting in Cash Games" and "The Mechanics of C-Bet Sizing"). Solvers mix many hands between options, so a play they also use counts as Close.`,
     heroSeats:size=>SEATS[size].slice(0,-2),
     deal:(size,pos,last)=>dealSpot(size,pos,last),
-    question:s=>`THE BIG BLIND CHECKS ON ${boardStr(s.board)}. CHECK OR BET?`,
+    question:s=>{showRead(null);return `THE BIG BLIND CHECKS ON ${boardStr(s.board)}. CHECK OR BET?`},
     say:s=>`You opened to ${OPEN_TO} BB, the big blind called. The flop is ${boardStr(s.board)} and the big blind checks.`,
     board:s=>s.board,pot:()=>POT,
     actions:()=>[{act:'check',label:'CHECK',key:'c',alt:'k'},{act:'small',label:'BET 1/3',sub:bbs(POT*SMALL),key:'s',alt:'1'},{act:'big',label:'BET 2/3',sub:bbs(POT*BIG),key:'b',alt:'2'}],
@@ -199,12 +231,12 @@
       const text=j.v==='right'?`${hand} on this flop: ${play}.`:j.v==='close'?`Solvers sometimes play it this way, but the book's play is to ${play}.`:`The book's play with ${hand} here is to ${play}.`;
       return{v:j.v,best:j.best,text};
     },
-    why:s=>{const j=judge(s.cards,s.board,'check');return[['THE HAND',handText(s.cards,s.board,j.best)],['THE FLOP',flopText(j.t,rangePlan(s.size,s.pos,s.board))]]},
+    why:s=>{const j=judge(s.cards,s.board,'check');queueMicrotask(()=>showRead(s));return[['THE HAND',handText(s.cards,s.board,j.best)],['THE FLOP',flopText(j.t,rangePlan(s.size,s.pos,s.board))]]},
     tag:s=>s.pos,
     tabs:()=>[],tab:()=>'',tabLabel:t=>t,
     chartTitle:s=>`${s.pos} RANGE ON ${boardStr(s.board)}`,
     chartPct:s=>{const x=rangePlan(s.size,s.pos,s.board).share;return `bet ⅓ ${x.small}% · bet ⅔ ${x.big}% · check ${x.check}%`},
     cell(s){const p=rangePlan(s.size,s.pos,s.board).cell;return c=>p[c]?CELL[p[c]]:'hr-out'},
-    legend:()=>[['hr-call','Bet 1/3'],['hr-3bet','Bet 2/3'],['hr-in-old','Check'],['hr-out','Not in your opening range']],
+    legend:()=>[['hr-call','Bet ⅓'],['hr-3bet','Bet ⅔'],['hr-in-old','Check'],['hr-out','Not in your opening range']],
   });
 })(typeof window!=='undefined'?window:globalThis);
