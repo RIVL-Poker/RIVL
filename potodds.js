@@ -217,7 +217,7 @@
     const s=spot,allin=s.street==='flop',seen=s.answered;
     $('poFelt').innerHTML=`<div class="po-villain"><div class="po-cards">${s.villain.map(c=>cardHtml(c,' sm')).join('')}</div>
         <span class="hr-tag"><b>THEM</b><em>${allin?'ALL-IN':'BET'}</em></span><span class="hr-blind"><i class="pz-chip"></i>${bbs(s.bet)}</span></div>
-      <div class="hr-center po-center"><div class="pz-pot">${s.street.toUpperCase()} · POT <b>${bbs(s.pot)}</b></div><div class="po-board">${s.board.map(c=>cardHtml(c)).join('')}${s.board.length===3?'<span class="pz-card back po-next" data-street="TURN"></span>':''}<span class="pz-card back po-next" data-street="RIVER"></span></div></div>
+      <div class="hr-center po-center"><div class="pz-pot">${s.street.toUpperCase()} · POT <b>${bbs(s.pot)}</b></div><div class="po-board">${s.board.map(c=>cardHtml(c)).join('')}${s.board.length===3?'<span class="pz-card back po-next"></span>':''}<span class="pz-card back po-next"></span></div></div>
       <div class="po-hero"><div class="pz-hand">${s.hero.map(c=>cardHtml(c)).join('')}</div><span class="hr-tag po-you"><b>YOU</b></span></div>`;
     $('poFelt').setAttribute('aria-label',`${s.street==='flop'?'Flop':'Turn'}. Board ${s.board.map(cardName).join(' ')}. You hold ${s.hero.map(cardName).join(' ')}. They hold ${s.villain.map(cardName).join(' ')} and ${allin?'go all-in for':'bet'} ${bbs(s.bet)} into ${bbs(s.pot)}.`);
   }

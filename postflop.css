@@ -100,11 +100,6 @@
 #cbet .hr-pct{display:none}
 
 /* ================= POT ODDS & DRAWS (#potOdds) ================= */
-#potOdds .po-felt{min-height:0}
-@media(min-width:601px){#potOdds .po-felt{aspect-ratio:16/11}}
-#potOdds .hr-tag.po-you{background:linear-gradient(#ffdda0,#c68d46);border-color:#f8cc83;color:#170f06}
-#potOdds .po-board .po-next{display:grid;place-items:center;opacity:1;background:#00000033;border:1.5px dashed #ffffff40;box-shadow:none;color:#ffffff70;font:800 8px Inter,Arial,sans-serif;letter-spacing:.1em}
-#potOdds .po-board .po-next::after{content:attr(data-street)}
 #potOdds .po-deck{gap:4px;grid-template-columns:20px repeat(13,minmax(0,1fr))}
 #potOdds .po-cell{position:relative;aspect-ratio:.74;border-radius:6px;font-size:12.5px;box-shadow:inset 0 1px 0 #ffffff14}
 #potOdds .po-blank{background:#1e1b17;color:#7d7468}
@@ -152,7 +147,6 @@
   .pv-ev-val{grid-auto-flow:column;align-items:baseline;gap:8px}
   .pv-figs b{font-size:16px}
   #cbet .cb-book-row{grid-template-columns:minmax(0,1fr) repeat(3,40px);font-size:11px}
-  #potOdds .po-felt{min-height:0}
   #potOdds .po-deck{gap:2px;grid-template-columns:14px repeat(13,minmax(0,1fr))}
   #potOdds .po-cell{font-size:10px;border-radius:4px}
   #potOdds .po-count b{font-size:17px}
@@ -167,14 +161,3 @@
 #backroom .br-final-strip button:hover{filter:brightness(1.2)}
 @media(max-width:600px){#backroom .br-final-strip{grid-template-columns:repeat(12,minmax(0,1fr))}}
 #backroom .br-final-grades{width:100%}
-/* Pot odds table: their cards sit in a pod at the top, clear of the rail, and read as large as the board. */
-#potOdds .po-villain{top:7%;padding:6px 8px 6px 6px;border-radius:14px;background:#00000059;box-shadow:inset 0 0 0 1px #ff8a6b40}
-#potOdds .po-cards .pz-card.sm{width:34px;height:48px;border-radius:5px}
-#potOdds .po-cards .pz-card.sm b,#potOdds .po-cards .pz-card.sm i{font-size:16px}
-#potOdds .po-center{top:50%}
-#potOdds .po-hero{bottom:6%}
-@media(max-width:600px){
-  #potOdds .po-villain{top:13%;padding:4px 6px 4px 4px}
-  #potOdds .po-cards .pz-card.sm{width:28px;height:40px}
-  #potOdds .po-cards .pz-card.sm b,#potOdds .po-cards .pz-card.sm i{font-size:14px}
-}
