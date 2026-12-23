@@ -45,6 +45,7 @@ Shared handoff file for everyone working on this repo, people and AI assistants 
 | Claude | Preflop rooms redesign: facts strip, action-mix bar, stack-depth push/fold chart | `claude/project-thread-itxq6z` | training-rooms.css (new), training.js (page hooks + 2 drill configs), training-bb.js, pushfold.js, index.html (1 line), scripts/build-site.mjs | PR open |
 | Claude | Postflop rooms redesign: charts and polish for c-bet, pot odds, river, Back Room | `claude/project-thread-smgqxh` | postflop-viz.js, postflop.css (new); cbet.js, potodds.js, river.js, backroom.js; index.html (2 lines), scripts/build-site.mjs | PR open |
 | Claude | Shared trainer design system (trainer.css, tokens for every drill) | `claude/project-thread-7er56g` | trainer.css (new), training.js (class hook + hub), index.html (1 link), scripts/build-site.mjs | PR open |
+| Claude | Postflop rooms redesign: charts and polish for c-bet, pot odds, river, Back Room | `claude/project-thread-smgqxh` | postflop-viz.js, postflop.css (new); cbet.js, potodds.js, river.js, backroom.js; index.html (2 lines), scripts/build-site.mjs | PR open |
 | ChatGPT | _(add your task)_ | | | |
 
 ## Log
