@@ -190,6 +190,9 @@
   }
 
   const CELL_VS={raise:'hr-3bet',call:'hr-call',fold:'hr-out'};
+  // The facts strips: pot odds as "need 30%", and the three-way mix of a chart for its bar.
+  const needPct=(toCall,pot)=>Math.round(100*toCall/(pot+toCall))+'%';
+  const mix3=(x,names)=>[{k:'hr-3bet',label:names[0],pct:x.raise},{k:'hr-call',label:names[1],pct:x.call},{k:'hr-out',label:names[2],pct:Math.max(0,100-x.raise-x.call)}];
   const drills={};
   root.RivlTraining={SEATS,CLASSES,tierOf,cutoff,openPct,
     open:{judge,handText,seatText},
@@ -197,7 +200,7 @@
     vs3Bet:{threeBetTo:threeBy,fourBetTo,inPos,pot:v3Pot,labels:v3Labels,shares:v3Shares,judge:v3Judge,handText:v3HandText,spotText:v3SpotText},
     drill:view=>drills[view],
     // Shared pieces for drills that live in their own file (training-bb.js) and join the hub with add().
-    kit:{NAME,the,who,cap,kind,combos,share,bbs,ACT_NAME,ACT_VERB,CELL_VS}};
+    kit:{NAME,the,who,cap,kind,combos,share,bbs,ACT_NAME,ACT_VERB,CELL_VS,needPct,mix3}};
   const doc=root.document;if(!doc||!doc.getElementById('training'))return;
   const $=id=>doc.getElementById(id);
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -228,6 +231,7 @@
         <div class="hr-seg" id="${pre}Size" role="group" aria-label="Table size"><button type="button" data-size="6">6-MAX</button><button type="button" data-size="9">9-MAX</button></div></div>
       <div class="pz-layout hr-layout">
         <div class="panel hr-spot">
+          <div class="tr-brief" id="${pre}Brief" hidden></div>
           <div class="hr-felt" id="${pre}Felt" role="img"></div>
           <h3 class="pz-q" id="${pre}Q"></h3>
           <div class="pz-choices hr-choices" id="${pre}Choices"></div>
@@ -240,6 +244,7 @@
         </div>
         <div class="panel hr-chart">
           <div class="hr-chart-head"><h3 class="pz-sub" id="${pre}ChartTitle"></h3><span id="${pre}ChartPct" class="hr-pct"></span></div>
+          <div class="tr-mix" id="${pre}Mix" hidden></div>
           <div class="hr-tabs" id="${pre}Tabs" role="group" aria-label="Show another chart"></div>
           <div class="hr-grid-wrap"><div class="hr-grid" id="${pre}Grid"></div><div class="hr-lock" id="${pre}Lock"><span>Make your call to see the chart</span></div></div>
           <div class="hr-legend" id="${pre}Legend"></div>
@@ -279,20 +284,26 @@
       const pot=cfg.pot?cfg.pot(spot):table.reduce((a,s)=>a+(+s.bet||0),0),board=cfg.board?cfg.board(spot):[];
       p('Felt').innerHTML=ring+`<div class="hr-center${board.length?' hr-flop':''}">${board.length?`<div class="pz-board">${board.map(cardHtml).join('')}</div>`:''}<div class="pz-pot">POT <b>${bbs(pot)}</b></div><div class="pz-hand">${spot.cards.map(cardHtml).join('')}</div></div>`;
       p('Felt').setAttribute('aria-label',`${spot.size}-max table. You are ${the(spot.pos)} with ${spot.cards.join(' ')}. ${cfg.say(spot)}`);
+      // Optional: a strip of the facts that decide the spot (seat, raise, pot, price), each {k:label,v:value,tone}.
+      const brief=cfg.brief?cfg.brief(spot):null;p('Brief').hidden=!brief;
+      if(brief)p('Brief').innerHTML=brief.map(b=>`<div class="tr-fact${b.tone?' tr-fact-'+b.tone:''}"><small>${esc(b.k)}</small><b>${esc(b.v)}</b>${b.sub?`<em>${esc(b.sub)}</em>`:''}</div>`).join('');
     }
     function paintStats(){
       p('Streak').textContent=st.streak;p('Best').textContent=st.best;p('Acc').textContent=pct(st.c,st.n);
       p('Recent').innerHTML=st.recent.length?'<small>LAST HANDS</small>'+st.recent.map(r=>`<span class="hr-chip hr-v-${r.v}" title="${esc(r.c+' '+r.p+': '+r.v)}">${esc(r.c)}<i>${esc(r.p)}</i></span>`).join(''):'';
     }
     function paintGrid(locked){
-      const cell=cfg.cell(spot,tab);
-      p('Grid').innerHTML=CLASSES.map(c=>`<span class="hr-cell ${locked?'hr-out':cell(c)}${!locked&&c===spot.cls?' hr-me':''}">${c}</span>`).join('');
+      const cell=cfg.cell(spot,tab),note=!locked&&cfg.note?cfg.note(spot,tab):null;
+      p('Grid').innerHTML=CLASSES.map(c=>{const n=note&&note(c);return `<span class="hr-cell ${locked?'hr-out':cell(c)}${!locked&&c===spot.cls?' hr-me':''}${n?' tr-noted':''}">${c}${n?`<small>${n}</small>`:''}</span>`}).join('');
+      // Optional: the chart's action mix as one bar, each {k:cell class,label,pct}.
+      const mix=!locked&&cfg.mix?cfg.mix(spot,tab):null;p('Mix').hidden=!mix;
+      if(mix)p('Mix').innerHTML='<div class="tr-mix-bar">'+mix.map(m=>`<i class="${m.k}" style="flex-grow:${Math.max(m.pct,.001)}"></i>`).join('')+'</div><div class="tr-mix-keys">'+mix.map(m=>`<span><i class="hr-key ${m.k}"></i>${esc(m.label)} <b>${m.pct}%</b></span>`).join('')+'</div>';
       p('Grid').classList.toggle('hr-locked',locked);p('Lock').hidden=!locked;
       p('ChartTitle').textContent=locked?cfg.chartName:cfg.chartTitle(spot,tab);
       p('ChartPct').textContent=locked?'':cfg.chartPct(spot,tab);
       p('Legend').innerHTML=cfg.legend(spot,tab,locked).map(([k,l])=>`<span><i class="hr-key ${k}"></i>${esc(l)}</span>`).join('');
       p('Tabs').hidden=locked;
-      p('Tabs').innerHTML=cfg.tabs(spot).map(t=>`<button type="button" data-tab="${t}" aria-pressed="${t===tab}">${cfg.tabLabel(t)}</button>`).join('');
+      p('Tabs').innerHTML=cfg.tabs(spot).map(t=>`<button type="button" data-tab="${t}" aria-pressed="${t===tab}">${cfg.tabLabel(t,spot)}</button>`).join('');
       p('Tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;paintGrid(false)});
     }
     function deal(){
@@ -398,10 +409,17 @@
     tag:s=>`${s.pos} v ${s.opener}`,
     tabs:s=>SEATS[s.size].slice(0,SEATS[s.size].indexOf(s.pos)),tab:s=>s.opener,tabLabel:t=>'vs '+t,
     chartTitle:(s,t)=>`${s.pos} VS ${t} OPEN`,
-    chartPct:(s,t)=>{const x=vsShares(s.size,t,s.pos);return `3-bet ${x.raise}% · `+(x.call?`call ${x.call}%`:'fold the rest')},
+    chartPct:(s,t)=>`${t} opens ${Math.round(100*openPct(s.size,t))}% of hands`,
     cell:(s,t)=>c=>CELL_VS[bestOf(labels(s.size,t,s.pos,c))],
-    // The small blind's charts have no calls, so they drop the Call key.
-    legend:(s,t)=>[['hr-3bet','3-bet'],...vsShares(s.size,t,s.pos).call?[['hr-call','Call']]:[],['hr-out','Fold']],
+    mix:(s,t)=>mix3(vsShares(s.size,t,s.pos),['3-bet','Call','Fold']),
+    // The mix bar names the actions once the chart is open; the small blind's charts have no calls.
+    legend:(s,t,locked)=>locked?[['hr-3bet','3-bet'],['hr-call','Call'],['hr-out','Fold']]:[],
+    brief(s){
+      const pot=OPEN_TO+(s.opener==='SB'?1:1.5),toCall=OPEN_TO-blindOf(s.pos),ip=s.pos!=='SB'&&s.pos!=='BB';
+      return[{k:'OPENER',v:`${s.opener} · ${bbs(OPEN_TO)}`,sub:`opens ${Math.round(100*openPct(s.size,s.opener))}%`,tone:'raise'},
+        {k:'YOU',v:s.pos,sub:ip?'in position':'out of position',tone:'me'},
+        {k:'POT',v:bbs(pot)},{k:'TO CALL',v:bbs(toCall),sub:'need '+needPct(toCall,pot),tone:'price'}];
+    },
   };
 
   const vs3Bet={view:'vs3Bet',pre:'v3',key:'rivlThreeBetTrainer',title:'FACING A 3-BET',chartName:'CONTINUING RANGE',
@@ -435,9 +453,18 @@
     tag:s=>`${s.pos} v ${s.by}`,
     tabs:()=>[],tab:s=>s.by,tabLabel:t=>t,
     chartTitle:s=>`${s.pos} OPEN VS ${s.by} 3-BET`,
-    chartPct:s=>{const x=v3Shares(s.size,s.pos,s.by);return `4-bet ${x.raise}% · call ${x.call}% of all hands`},
-    cell:s=>c=>CELL_VS[bestOf(v3Labels(s.size,s.pos,s.by,c))],
-    legend:()=>[['hr-3bet','4-bet'],['hr-call','Call'],['hr-out','Fold']],
+    chartPct:s=>{const x=v3Shares(s.size,s.pos,s.by);return `you open ${x.open}% · keep ${x.keep}% of them`},
+    // Hands you never open from this seat are hatched out: the spot can't deal them.
+    cell:s=>{const r=cutoff(s.size,s.pos);return c=>tierOf(c)>r?'hr-out tr-never':CELL_VS[bestOf(v3Labels(s.size,s.pos,s.by,c))]},
+    // The mix is of your opening range, the only hands that face this 3-bet.
+    mix(s){const x=v3Shares(s.size,s.pos,s.by),of=v=>Math.round(100*v/x.open);const raise=of(x.raise),call=of(x.call);
+      return[{k:'hr-3bet',label:'4-bet',pct:raise},{k:'hr-call',label:'Call',pct:call},{k:'hr-out',label:'Fold',pct:Math.max(0,100-raise-call)}]},
+    legend:(s,t,locked)=>locked?[['hr-3bet','4-bet'],['hr-call','Call'],['hr-out','Fold']]:[['hr-out tr-never','Not in your opening range']],
+    brief(s){
+      const pot=v3Pot(s.pos,s.by),toCall=threeBy(s.by)-OPEN_TO;
+      return[{k:'YOUR OPEN',v:`${s.pos} · ${bbs(OPEN_TO)}`,tone:'me'},{k:'3-BET',v:`${s.by} · ${bbs(threeBy(s.by))}`,tone:'raise'},
+        {k:'POSITION',v:inPos(s.pos,s.by)?'In position':'Out of position'},{k:'POT',v:bbs(pot)},{k:'TO CALL',v:bbs(toCall),sub:'need '+needPct(toCall,pot),tone:'price'}];
+    },
   };
 
   /* ---------- the hub: add a drill to DRILLS and an empty <section class="view content-view"> in index.html ---------- */

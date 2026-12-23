@@ -1,0 +1,72 @@
+/* RIVL Training, the preflop rooms (Facing a Raise, Facing a 3-Bet, Big Blind Defense, Push or Fold).
+   Room-specific pieces on top of the shared drill page: the facts strip over the table, the action-mix bar over
+   the chart, the hatched "never opened" hands, and the push/fold stack-depth chart. Uses the shared trainer tokens
+   (--trn-*) when trainer.css provides them, with RIVL's gold/green as the fallbacks. */
+:is(#vsRaise,#vs3Bet,#bbDefense,#pushFold){
+  --tr-fold:var(--trn-fold,#1b1714);
+  --tr-line:var(--trn-hair,#ffffff14);--tr-ink:var(--trn-text,#f3ece0);--tr-mute:var(--trn-dim,#a99f91);--tr-villain:var(--trn-3bet,#ff8a6b);--tr-gold:var(--trn-gold,var(--gold,#efbd70));
+}
+
+/* ---------- facts strip: what decides the spot, read before the cards ---------- */
+.tr-brief{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:1px;margin:0 0 16px;border-radius:14px;overflow:hidden;
+  background:var(--tr-line);border:1px solid var(--tr-line);box-shadow:0 10px 30px -18px #000}
+.tr-brief[hidden]{display:none}
+.tr-fact{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px 14px 11px;background:linear-gradient(180deg,#17130f,#100d0b)}
+.tr-fact small{font-size:9.5px;font-weight:800;letter-spacing:.16em;color:var(--tr-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-fact b{font-size:15px;font-weight:800;color:var(--tr-ink);letter-spacing:.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tr-fact em{font-style:normal;font-size:11px;color:var(--tr-mute);white-space:nowrap}
+.tr-fact::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:transparent}
+.tr-fact-raise::before{background:var(--tr-villain)}.tr-fact-raise b{color:#ffc2b0}
+.tr-fact-me::before{background:var(--tr-gold)}.tr-fact-me b{color:var(--tr-gold)}
+.tr-fact-stack{background:radial-gradient(120% 140% at 0% 0%,#3a2a14,#120e0a 70%)}
+.tr-fact-stack b{font-size:20px;color:var(--tr-gold)}.tr-fact-stack::before{background:var(--tr-gold)}
+.tr-fact-price b{color:#9fe3bd}
+
+/* ---------- the chart: an action-mix bar, then the grid ---------- */
+.tr-mix{margin:0 0 14px}.tr-mix[hidden]{display:none}
+.tr-mix-bar{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden;background:#0e0c0a}
+.tr-mix-bar i{display:block;flex-basis:0;min-width:0;transition:flex-grow .45s cubic-bezier(.2,.8,.2,1)}
+.tr-mix-bar i.hr-out{background:var(--trn-fold,#2a241f)}
+.tr-mix-keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:12px;color:#d8cfc2}
+.tr-mix-keys span{display:inline-flex;align-items:center;gap:6px}
+.tr-mix-keys b{color:var(--tr-ink);font-variant-numeric:tabular-nums}
+.tr-mix-keys .hr-key.hr-out{background:#2a241f;border-color:#3a2d20}
+
+:is(#vsRaise,#vs3Bet,#bbDefense,#pushFold) .hr-chart-head{margin-bottom:12px}
+:is(#vsRaise,#vs3Bet,#bbDefense,#pushFold) .hr-legend:empty{display:none}
+
+/* Facing a 3-bet: hands the seat never opens can't be dealt here, so they step back. */
+#vs3Bet .hr-cell.tr-never,#vs3Bet .hr-key.tr-never{background:repeating-linear-gradient(135deg,#141210 0 3px,#0d0c0b 3px 6px);color:#4a433c}
+#vs3Bet .hr-key.tr-never{border:1px solid #2e2620}
+
+/* Big blind defense: each raise-size tab carries its defend share. */
+.tr-tab-sub{display:block;margin-top:1px;font-size:9px;font-weight:600;letter-spacing:0;color:var(--tr-mute)}
+#bbDefense .hr-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#bbDefense .hr-tabs[hidden]{display:none}
+#bbDefense .hr-tabs button{padding:7px 6px}
+#bbDefense .hr-tabs button[aria-pressed="true"] .tr-tab-sub{color:var(--tr-gold)}
+
+/* Push or fold: a stack-depth Nash chart. Each hand shows the deepest stack it still goes in at; hands that go in
+   at a somewhat shorter stack (60% of this one or more) are tinted, so the range's growth as stacks shrink reads at a glance. */
+.hr-cell.tr-noted{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05}
+.hr-cell.tr-noted small{font-size:8.5px;font-weight:700;opacity:.72;letter-spacing:0}
+#pushFold .hr-cell.tr-shorter,#pushFold .hr-key.tr-shorter{background:#3a2a17;color:#c9a46c}
+.hr-key.tr-note-key{display:grid;place-items:center;width:auto;height:auto;padding:0 3px;background:none;border:1px solid #5a4630;font-size:8px;color:#c9a46c}
+.hr-key.tr-note-key::before{content:"12"}
+#pushFold .hr-legend{gap:6px 16px}
+
+/* Desktop: the chart stays in view while you read the answer. */
+@media(min-width:901px){
+  :is(#vsRaise,#vs3Bet,#bbDefense,#pushFold) .hr-chart{position:sticky;top:16px}
+}
+@media(max-width:900px){
+  .tr-brief{grid-template-columns:repeat(auto-fit,minmax(78px,1fr));border-radius:12px;margin-bottom:12px}
+  .tr-fact{padding:8px 10px 9px}.tr-fact b{font-size:13.5px}.tr-fact-stack b{font-size:17px}.tr-fact em{font-size:10px}
+  .tr-fact small{font-size:8.5px;letter-spacing:.12em}
+}
+@media(max-width:600px){
+  /* Phone cells are too small for two lines: the tint carries the stack story there. */
+  .hr-cell.tr-noted small,#pushFold .hr-legend span:has(.tr-note-key){display:none}
+  .tr-brief{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tr-brief:has(.tr-fact:nth-child(5)) .tr-fact:first-child{grid-column:1/-1}
+}
