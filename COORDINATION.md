@@ -43,6 +43,8 @@ Shared handoff file for everyone working on this repo, people and AI assistants 
 | Claude | Training: push-or-fold drill | `claude/project-thread-umuty5` | pushfold.js, pushfold-charts.js, scripts/pushfold/, training.js (2 small hooks), index.html, script.js, tests.js, scripts/build-site.mjs, README.md | PR open |
 | Claude | Training: Pot Odds & Draws drill | `claude/project-thread-v95j1a` | potodds.js, potodds.css, tests-potodds.js (new); training.js (2 lines), index.html (3 lines), scripts/build-site.mjs, tests.js (1 line), README.md | PR open |
 | Claude | RIVL COMMAND owners' console at /command | `feature/rivl-command` | command.html, command.css, command.js, worker/command.js, worker/directory.js, worker/rooms.js, sw.js, scripts/build-site.mjs, tests-worker.mjs, README.md, wrangler.toml | PR open |
+| Claude | Postflop rooms redesign: charts and polish for c-bet, pot odds, river, Back Room | `claude/project-thread-smgqxh` | postflop-viz.js, postflop.css (new); cbet.js, potodds.js, river.js, backroom.js; index.html (2 lines), scripts/build-site.mjs | PR open |
+| Claude | Shared trainer design system (trainer.css, tokens for every drill) | `claude/project-thread-7er56g` | trainer.css (new), training.js (class hook + hub), index.html (1 link), scripts/build-site.mjs | PR open |
 | ChatGPT | _(add your task)_ | | | |
 
 ## Log
@@ -213,3 +215,7 @@ Newest at the bottom. Format: `### YYYY-MM-DD HH:MM UTC · Name`, then a few bul
 - RIVER: `/api/command/ask` calls the Claude API from the Worker with `ANTHROPIC_API_KEY` (off without it), with the live numbers, notes and feed as context and tools to save or update notes and read GitHub commits and PRs. Voice uses the browser's speech recognition and speech synthesis; `_headers` now allows the microphone on `/command` only.
 - sw.js no longer handles `/stats` or `/command`. Before this, opening `/stats` online saved that page as the app's offline home page.
 
+### 2026-12-23 05:10 UTC · Claude
+- New `trainer.css`: one shared look for the Training hub and all 8 drills. training.js adds class `trn` to every drill view (makeDrill and RivlTraining.add), and every rule is scoped under `.trn`, so the daily puzzle and Back Room are unchanged.
+- Design tokens live on `.trn` (`--trn-raise`, `--trn-call`, `--trn-3bet`, `--trn-new` solid; `-fill` variants are the chart gradients; surfaces, hairlines, radii). Room-specific styling goes under the room's view id and builds on these.
+- `.hr-3bet` is now coral red, so 3-bet / call / fold charts read like solver charts.
