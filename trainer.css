@@ -93,8 +93,9 @@
 .trn .hr-blind{background:#000000a0;padding:2px 8px 2px 2px;font-variant-numeric:tabular-nums}
 .trn .pz-pot{background:#00000070;border:1px solid #ffffff12;padding:5px 14px;font-size:10px;letter-spacing:.18em;color:#cfe2d6}
 .trn .pz-pot b{font-variant-numeric:tabular-nums}
-.trn .pz-card{border-radius:7px;background:linear-gradient(170deg,#ffffff 0%,#f3ede2 60%,#e6dccb 100%);
+.trn .pz-card:not(.back){border-radius:7px;background:linear-gradient(170deg,#ffffff 0%,#f3ede2 60%,#e6dccb 100%);
   box-shadow:0 0 0 1px #0000001f,0 1px 0 #fff inset,0 8px 18px -6px #000c,0 2px 4px #0006}
+.trn .pz-card.back{border-radius:6px;box-shadow:0 6px 14px -6px #000c,0 2px 4px #0006}
 .trn .pz-card.red{color:#c8162b}
 .trn .hr-center .pz-hand{gap:6px}
 .trn .hr-center .pz-hand .pz-card{animation:trnDeal .5s var(--trn-ease) both}
