@@ -155,9 +155,20 @@
     tag:s=>s.pos==='BB'?`BB v ${s.opener} ${s.stack}`:`${s.pos} ${s.stack}`,
     tabs:s=>SEATS[s.size].slice(0,-1),tab:s=>s.pos==='BB'?s.opener:s.pos,tabLabel:t=>t,
     chartTitle:(s,t)=>s.pos==='BB'?`BB CALLS VS ${t} · ${bbs(s.stack)}`:`${t} SHOVES · ${bbs(s.stack)}`,
-    chartPct:(s,t)=>{const n=count(c=>inChart(s,c,t));return `${s.pos==='BB'?'Call':'Shove'} ${Math.round(100*n/1326)}% · ${n} of 1,326 combos`},
-    cell:(s,t)=>c=>inChart(s,c,t)?(s.pos==='BB'?'hr-call':'hr-in-old'):'hr-out',
-    legend:s=>s.pos==='BB'?[['hr-call','Call'],['hr-out','Fold']]:[['hr-in-old','Shove'],['hr-out','Fold']],
+    chartPct:(s,t)=>`${count(c=>inChart(s,c,t))} of 1,326 combos`,
+    // A stack-depth Nash chart: each hand shows the deepest stack it still goes all-in at, and hands that only
+    // shove (or call) when shorter than this spot are tinted, so one glance shows how the range grows as stacks shrink.
+    cell:(s,t)=>{const k=spotKind(s),n=spotN(s,t);return c=>inChart(s,c,t)?(s.pos==='BB'?'hr-call':'hr-in-old'):runsOf(k,n,c).some(r=>r[1]>=.6*s.stack)?'hr-out tr-shorter':'hr-out'},
+    note:(s,t)=>{const k=spotKind(s),n=spotN(s,t);return c=>{const r=runsOf(k,n,c);if(!r.length)return '';const top=Math.max(...r.map(x=>x[1]));return top>=CH.to?'20+':String(+top.toFixed(1))}},
+    mix:(s,t)=>{const p=chartShare(s,t),y=s.pos==='BB'?'Call':'Shove';return[{k:s.pos==='BB'?'hr-call':'hr-in-old',label:y,pct:p},{k:'hr-out',label:'Fold',pct:100-p}]},
+    legend:(s,t,locked)=>locked?[[s.pos==='BB'?'hr-call':'hr-in-old',s.pos==='BB'?'Call':'Shove'],['hr-out','Fold']]
+      :[['hr-out tr-shorter',`${s.pos==='BB'?'Calls':'Shoves'} a little shorter`],['tr-note-key','Deepest stack it '+(s.pos==='BB'?'calls':'shoves')+' at (BB)']],
+    brief(s){
+      if(s.pos==='BB')return[{k:'STACKS',v:bbs(s.stack),tone:'stack'},{k:'SHOVE',v:`${s.opener} · all-in`,sub:`shoves ${share(c=>inRuns(runsOf('push',behindOf(s.size,s.opener),c),s.stack))}%`,tone:'raise'},
+        {k:'POT IF YOU CALL',v:bbs(potIfCall(s))},{k:'TO CALL',v:bbs(callCost(s)),sub:`need ${needEq(s)}%`,tone:'price'}];
+      const n=behindOf(s.size,s.pos);
+      return[{k:'STACKS',v:bbs(s.stack),tone:'stack'},{k:'YOU',v:s.pos,sub:`${n} behind`,tone:'me'},{k:'BLINDS',v:'1.5 BB',sub:'to win now'},{k:'RISK',v:bbs(s.stack-(s.pos==='SB'?.5:0)),sub:'all-in'}];
+    },
   };
   add(cfg);
 })(typeof window!=='undefined'?window:globalThis);

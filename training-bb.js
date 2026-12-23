@@ -5,7 +5,7 @@
 (root=>{
   const R=root.RivlRating,T=root.RivlTraining;if(!R||!T)return;
   const {SEATS,CLASSES,tierOf,cutoff,openPct}=T,K=T.kit;
-  const {the,who,cap,kind,combos,bbs,ACT_NAME,ACT_VERB,CELL_VS}=K;
+  const {the,who,cap,kind,combos,bbs,ACT_NAME,ACT_VERB,CELL_VS,needPct,mix3}=K;
   const OPENS=[2,2.5,3,4],ACTS=['raise','call','fold'];
   // 3-bets go to 4x the open, the blinds' size in the facing-a-raise drill and inside the grader's best range.
   const threeBetTo=open=>4*open;
@@ -113,10 +113,18 @@
     why:s=>[['THE HAND',handText(s.size,s.opener,s.open,s.cls)],['THE PRICE',priceText(s.size,s.opener,s.open)],['THE OPENER',openerText(s.size,s.opener)]],
     tag:s=>`${s.opener} ${s.open}x`,
     // The tabs show the same opener's chart at each raise size.
-    tabs:()=>OPENS.map(String),tab:s=>String(s.open),tabLabel:t=>'to '+t,
+    // Each size tab shows how much of the range still defends, so the price effect reads at a glance.
+    tabs:()=>OPENS.map(String),tab:s=>String(s.open),
+    tabLabel:(t,s)=>`to ${t}${s?`<small class="tr-tab-sub">defend ${shares(s.size,s.opener,+t).defend}%</small>`:''}`,
     chartTitle:(s,t)=>`BB VS ${s.opener} · OPEN TO ${t} BB`,
-    chartPct:(s,t)=>{const x=shares(s.size,s.opener,+t);return `defend ${x.defend}% · 3-bet ${x.raise}% · call ${x.call}%`},
+    chartPct:(s,t)=>`defend ${shares(s.size,s.opener,+t).defend}%`,
     cell:(s,t)=>c=>CELL_VS[best(s.size,s.opener,+t,c)],
-    legend:()=>[['hr-3bet','3-bet'],['hr-call','Call'],['hr-out','Fold']],
+    mix:(s,t)=>mix3(shares(s.size,s.opener,+t),['3-bet','Call','Fold']),
+    legend:(s,t,locked)=>locked?[['hr-3bet','3-bet'],['hr-call','Call'],['hr-out','Fold']]:[],
+    brief(s){
+      const {pot,toCall}=price(s.opener,s.open);
+      return[{k:'OPENER',v:`${s.opener} · ${bbs(s.open)}`,sub:`opens ${Math.round(100*openPct(s.size,s.opener))}%`,tone:'raise'},
+        {k:'YOU',v:'BB',sub:'out of position',tone:'me'},{k:'POT',v:bbs(pot)},{k:'TO CALL',v:bbs(toCall),sub:'need '+needPct(toCall,pot),tone:'price'}];
+    },
   });
 })(typeof window!=='undefined'?window:globalThis);
