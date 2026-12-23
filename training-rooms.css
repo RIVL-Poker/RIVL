@@ -66,7 +66,7 @@
 }
 @media(max-width:600px){
   /* Phone cells are too small for two lines: the tint carries the stack story there. */
-  .hr-cell.tr-noted small{display:none}
+  .hr-cell.tr-noted small,#pushFold .hr-legend span:has(.tr-note-key){display:none}
   .tr-brief{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tr-brief:has(.tr-fact:nth-child(5)) .tr-fact:first-child{grid-column:1/-1}
 }
