@@ -36,8 +36,8 @@
 :is(#vsRaise,#vs3Bet,#bbDefense,#pushFold) .hr-legend:empty{display:none}
 
 /* Facing a 3-bet: hands the seat never opens can't be dealt here, so they step back. */
-.hr-cell.tr-never,.hr-key.tr-never{background:repeating-linear-gradient(135deg,#141210 0 3px,#0d0c0b 3px 6px);color:#4a433c}
-.hr-key.tr-never{border:1px solid #2e2620}
+#vs3Bet .hr-cell.tr-never,#vs3Bet .hr-key.tr-never{background:repeating-linear-gradient(135deg,#141210 0 3px,#0d0c0b 3px 6px);color:#4a433c}
+#vs3Bet .hr-key.tr-never{border:1px solid #2e2620}
 
 /* Big blind defense: each raise-size tab carries its defend share. */
 .tr-tab-sub{display:block;margin-top:1px;font-size:9px;font-weight:600;letter-spacing:0;color:var(--tr-mute)}
@@ -50,7 +50,7 @@
    at a somewhat shorter stack (60% of this one or more) are tinted, so the range's growth as stacks shrink reads at a glance. */
 .hr-cell.tr-noted{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05}
 .hr-cell.tr-noted small{font-size:8.5px;font-weight:700;opacity:.72;letter-spacing:0}
-.hr-cell.tr-shorter,.hr-key.tr-shorter{background:#3a2a17;color:#c9a46c}
+#pushFold .hr-cell.tr-shorter,#pushFold .hr-key.tr-shorter{background:#3a2a17;color:#c9a46c}
 .hr-key.tr-note-key{display:grid;place-items:center;width:auto;height:auto;padding:0 3px;background:none;border:1px solid #5a4630;font-size:8px;color:#c9a46c}
 .hr-key.tr-note-key::before{content:"12"}
 #pushFold .hr-legend{gap:6px 16px}
